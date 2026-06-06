@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기억의 결을 잇다 : 인터랙티브 보존소</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;700&display=swap');
+
+        :root {
+            --bg-color: #f4eee1; 
+            --text-main: #2c2c2c;
+            --accent-red: #8b3a3a;
+            --accent-green: #4a5d4e;
+            --accent-gold: #b48a47;
+            --card-bg: rgba(255, 255, 255, 0.65);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Serif KR', serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            background-image: url('https://www.transparenttextures.com/patterns/rice-paper-2.png');
+            line-height: 1.7;
+        }
+
+        /* 내비게이션 */
+        nav { position: sticky; top: 0; background-color: rgba(244, 238, 225, 0.95); border-bottom: 1px solid var(--accent-gold); padding: 15px 0; text-align: center; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        nav a { margin: 0 10px; text-decoration: none; color: var(--text-main); font-weight: bold; transition: color 0.3s; font-size: 0.9rem; }
+        nav a:hover { color: var(--accent-red); }
+
+        /* 헤더 */
+        header { text-align: center; padding: 100px 20px 80px; margin: 0 5%; border-bottom: 2px solid var(--text-main); }
+        header h1 { font-size: 3.2rem; margin-bottom: 15px; letter-spacing: 2px; color: #1a1a1a; }
+        .author { font-size: 1.3rem; color: var(--accent-red); font-weight: bold; margin-bottom: 30px; }
+        .quote { font-size: 1.1rem; color: #555; font-style: italic; margin-top: 20px; padding: 20px; background-color: rgba(255,255,255,0.4); border-radius: 8px; display: inline-block; }
+        
+        .container { max-width: 1100px; margin: 0 auto; padding: 60px 20px; }
+        .section-title { text-align: center; font-size: 2.2rem; margin-bottom: 50px; position: relative; color: #111; }
+        .section-title::after { content: ''; display: block; width: 50px; height: 3px; background-color: var(--accent-red); margin: 20px auto 0; }
+
+        /* 이론 전개 & 보존가 박스 */
+        .timeline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; margin-bottom: 30px; }
+        .timeline-card { background-color: var(--card-bg); padding: 25px; border-left: 5px solid var(--accent-gold); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .timeline-card h3 { color: var(--accent-red); margin-top: 0; font-size: 1.2rem; }
+        .conservator-box { background: linear-gradient(135deg, #4a5d4e 0%, #2c3e50 100%); color: white; padding: 40px; border-radius: 10px; text-align: center; margin-bottom: 60px; box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+        .conservator-box h3 { font-size: 1.8rem; margin-top: 0; color: #f4eee1; }
+        .conservator-box p { font-size: 1.1rem; line-height: 1.8; opacity: 0.9; }
+
+        /* 보존의 3대 개념 & 철학 리스트 */
+        .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 30px; }
+        .concept-card { background-color: var(--card-bg); padding: 30px; border-top: 4px solid var(--accent-gold); box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: transform 0.3s; }
+        .concept-card:hover { transform: translateY(-10px); }
+        .concept-card h3 { color: var(--accent-red); font-size: 1.4rem; margin-top: 0; border-bottom: 1px dashed #ccc; padding-bottom: 10px; }
+        .ethics-list { list-style: none; padding: 0; margin-bottom: 80px; }
+        .ethics-list li { background-color: #fff; margin-bottom: 20px; padding: 25px 30px; border-radius: 8px; border-left: 5px solid var(--accent-red); box-shadow: 0 4px 10px rgba(0,0,0,0.03); font-size: 1.1rem; }
+        .ethics-list li strong { color: var(--accent-red); display: block; margin-bottom: 10px; font-size: 1.2rem; }
+
+        /* 전통 vs 현대 탭 UI */
+        .tab-container { background-color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; margin-bottom: 80px; }
+        .tab-buttons { display: flex; background-color: #eaeaea; }
+        .tab-btn { flex: 1; padding: 20px; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 1.1rem; font-weight: bold; transition: 0.3s; }
+        .tab-btn.active { background-color: #fff; color: var(--accent-red); border-top: 3px solid var(--accent-red); }
+        .tab-content { padding: 40px; display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s ease; }
+        .compare-box { display: flex; gap: 30px; margin-bottom: 20px; }
+        .compare-item { flex: 1; padding: 20px; background: var(--bg-color); border: 1px solid #ddd; }
+        .compare-item h4 { margin-top: 0; color: var(--accent-green); }
+
+        /* 아코디언 (펼침/접힘) UI */
+        .accordion { background-color: #fbf9f5; color: var(--accent-red); cursor: pointer; padding: 15px 20px; width: 100%; border: 1px solid var(--accent-gold); border-radius: 5px; text-align: left; outline: none; font-size: 1.05rem; font-weight: bold; font-family: inherit; transition: 0.3s; margin-top: 15px; }
+        .active-acc, .accordion:hover { background-color: #f0e9dc; }
+        .accordion:after { content: '\002B'; color: var(--accent-gold); font-weight: bold; float: right; margin-left: 5px; }
+        .active-acc:after { content: "\2212"; }
+        .panel { padding: 0 20px; background-color: white; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; border-left: 1px solid var(--accent-gold); border-right: 1px solid var(--accent-gold); border-bottom: 1px solid var(--accent-gold); border-radius: 0 0 5px 5px; font-size: 0.95rem; }
+        .panel-content { padding: 20px 0; }
+        .panel-content ul { padding-left: 20px; margin: 0; }
+        .panel-content li { margin-bottom: 10px; }
+
+        /* =========================================================
+           [수정됨] 인터랙티브 1: 적외선 슬라이더 (사대부 초상 세로비율 맞춤) 
+           ========================================================= */
+        .interactive-box { background-color: #fff; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); margin-bottom: 20px; border-radius: 8px; }
+        
+        /* 폭은 줄이고 높이는 키워서 세로형 액자(Portrait) 비율로 변경 */
+        .slider-container { position: relative; width: 100%; max-width: 480px; height: 680px; margin: 30px auto; overflow: hidden; border: 2px solid #ddd; border-radius: 6px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        
+        .img-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; }
+        .img-ir { background-image: url('./images/portrait_ir.jpg'); }
+        .img-visible { background-image: url('./images/portrait_normal.jpg'); clip-path: inset(0 50% 0 0); }
+        .slider-control { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 10; }
+        .slider-line { position: absolute; top: 0; left: 50%; width: 2px; height: 100%; background-color: var(--accent-red); z-index: 5; transform: translateX(-50%); }
+        .slider-button { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; background-color: var(--accent-red); border-radius: 50%; transform: translate(-50%, -50%); z-index: 5; display: flex; justify-content: center; align-items: center; color: white; font-weight: bold; }
+
+        /* 인터랙티브 2: 석조물 손상 지도 (넓은 비율 유지) */
+        .map-container { position: relative; width: 100%; max-width: 750px; height: 500px; margin: 30px auto; background-image: url('./images/seosan_buddha.jpg'); background-size: cover; background-position: center; border: 2px solid #ddd; border-radius: 6px; }
+        .damage-zone { position: absolute; cursor: pointer; transition: 0.3s; }
+        .zone-crack { top: 15%; left: 65%; width: 25%; height: 60%; background-color: rgba(139, 58, 58, 0.4); border: 2px dashed var(--accent-red); }
+        .zone-exfoliation { top: 75%; left: 35%; width: 30%; height: 15%; background-color: rgba(74, 93, 78, 0.4); border: 2px dashed var(--accent-green); }
+        .tooltip { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); background-color: #333; color: #fff; padding: 15px; border-radius: 5px; width: 250px; opacity: 0; pointer-events: none; transition: 0.3s; z-index: 20; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .damage-zone:hover .tooltip { opacity: 1; bottom: 110%; }
+
+        /* =========================================================
+           [추가됨] 5, 6번 아래 부연 설명 박스 디자인 
+           ========================================================= */
+        .explanation-box {
+            background-color: rgba(255, 255, 255, 0.7);
+            border-left: 5px solid var(--accent-gold);
+            padding: 25px 30px;
+            margin-bottom: 80px;
+            border-radius: 0 8px 8px 0;
+            font-size: 1.05rem;
+            line-height: 1.7;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+        .explanation-box h4 {
+            margin-top: 0;
+            color: var(--accent-green);
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+        }
+        .explanation-box h4::before {
+            content: '🔍';
+            margin-right: 8px;
+        }
+
+        /* 7. 마치며 텍스트 상자 */
+        .conclusion-box { background-color: var(--card-bg); padding: 50px 40px; border-radius: 8px; text-align: center; border-top: 5px solid var(--accent-red); box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .conclusion-box p { font-size: 1.15rem; line-height: 1.8; color: #333; margin-bottom: 20px; }
+
+        footer { text-align: center; padding: 50px; background-color: var(--text-main); color: #fff; margin-top: 80px; }
+
+        /* [시스템 인용구 숨김 처리] 화면에는 절대 보이지 않게 처리했습니다 */
+        .sys-cite { display: none; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="#intro">도입</a>
+        <a href="#theory">이론 전개</a>
+        <a href="#conservator">보존 개념</a>
+        <a href="#ethics">철학과 윤리</a>
+        <a href="#methods">기술 비교</a>
+        <a href="#interactive1">비파괴 분석</a>
+        <a href="#interactive2">손상도 맵핑</a>
+        <a href="#conclusion">마치며</a>
+    </nav>
+
+    <header id="intro">
+        <h1>기억의 결을 잇다 : 인터랙티브 보존소</h1>
+        <div class="author">중앙대학교 예술공학부 20223851 전현후</div>
+        
+        <div class="quote">
+            "시간의 흐름에 따라 특별한 배열은 평범한 배열로 변하고 질서는 무질서로 변한다... 미래는 과거보다 엔트로피가 높다."<br>
+            <span style="font-size: 0.9em;">- 브라이언 그린, 『엔드오브타임』</span>
+            <span class="sys-cite"></span>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <!-- 1. 보존과학 이론의 전개 -->
+        <h2 class="section-title" id="theory">1. 시간의 흐름을 대하는 시선들</h2>
+        <div class="timeline-grid">
+            <div class="timeline-card">
+                <h3>비오레르 듀크 (19세기)</h3>
+                <p>양식의 통일에 기초하여 건축물을 우세한 양식으로 통일하여 복원해야 한다고 주장했습니다. 하지만 후대의 흔적을 무시하여 인위적 훼손이라는 부작용을 낳았습니다.</p>
+            </div>
+            <div class="timeline-card">
+                <h3>존 러스킨 & 윌리엄 모리스</h3>
+                <p>무분별한 복원에 반대하며 원형 그대로의 보존을 주장했습니다. 존 러스킨은 보존(복원)을 창조 정신에 개입하는 가장 나쁜 파괴행위로 규정했습니다.</p>
+            </div>
+            <div class="timeline-card">
+                <h3>체사르 브란디 (20세기)</h3>
+                <p>물리적 형태 유지와 시간의 흔적을 왜곡하지 않는 절충적 보존을 주장했습니다. 또한 보존 물질이 언제든 제거될 수 있어야 한다는 가역성을 현대 이론에 등장시켰습니다.</p>
+            </div>
+            <div class="timeline-card">
+                <h3>폴 필립보 (현대)</h3>
+                <p>보존을 역사적·인문학적 접근과 과학기술적 접근의 결합으로 보았습니다. 추측을 배제하고 확실한 증거가 있을 경우에만 원래의 상태로 되돌릴 것을 강조했습니다.</p>
+            </div>
+        </div>
+        
+        <button class="accordion">더 알아보기: 보존을 위한 역사적 움직임들</button>
+        <div class="panel">
+            <div class="panel-content">
+                <ul>
+                    <li><strong>고건축보호협회(SPAB)의 임무:</strong> 윌리엄 모리스가 1877년 창설. 복원이 문화유산을 얼마나 훼손하는지 홍보하고, 더 이상 훼손되지 않도록 저지하며 보호 방법을 모색했습니다.</li>
+                    <li><strong>카밀로 보이토의 절충적 이론:</strong> 무언가를 첨가한다면 과학적 조사와 분석에 바탕하여 첨가된 부재를 확실히 식별 가능하도록 만들어야 한다고 주장했습니다.</li>
+                    <li><strong>법령과 기구:</strong> 한국은 1962년 문화재 보호법 공포 후, 현재 국가유산청 및 산하 문화재보존과학센터 등을 통해 치밀한 관리를 이어가고 있습니다.</li>
+                </ul>
+            </div>
+        </div>
+        <br><br><br>
+
+        <!-- 2. 보존의 3대 개념 & 보존가 -->
+        <h2 class="section-title" id="conservator">2. 보존의 3대 개념과 시간의 의사</h2>
+        
+        <div class="concept-grid">
+            <div class="concept-card">
+                <h3>보존 (Conservation)</h3>
+                <p>현재와 미래 세대의 접근성을 보장하며 유형 문화유산을 보호하는 모든 조치입니다. 환경을 조절하여 열화나 손상을 지연시키는 예방도 포함됩니다.</p>
+            </div>
+            <div class="concept-card">
+                <h3>복원/보수 (Restoration)</h3>
+                <p>예술작품이 사회에서 사용 가능하도록 미학적 외형적 측면을 향상시키는 행위입니다.</p>
+            </div>
+            <div class="concept-card">
+                <h3>보호/보전 (Preservation)</h3>
+                <p>문화재의 장기간 존속을 위해 더 이상의 변화를 막는 예방적 보존처리입니다.</p>
+            </div>
+        </div>
+
+        <button class="accordion">더 알아보기: 제임스 피치의 역사적 건축물 보존 7단계</button>
+        <div class="panel">
+            <div class="panel-content">
+                <p>제임스 피치는 건축물 보존을 위해 원구조체에 가하는 조치를 다음 7단계로 세분화했습니다.</p>
+                <ol>
+                    <li><strong>보존 (Preservation)</strong></li>
+                    <li><strong>보수 (Restoration)</strong></li>
+                    <li><strong>보강 (Consolidation & Conservation)</strong></li>
+                    <li><strong>재건 (Reconstitution)</strong></li>
+                    <li><strong>건물의 전용 (Adaptive Reuse)</strong></li>
+                    <li><strong>복원 (Reconstruction)</strong></li>
+                    <li><strong>복제 (Replication)</strong></li>
+                </ol>
+            </div>
+        </div>
+        <br>
+
+        <div class="conservator-box">
+            <h3>보존가 (Conservator)</h3>
+            <p>
+                미래를 위해 문화유산을 보존할 목적을 이행하고자 전문적인 교육과 훈련을 받은 전문가입니다.<br>
+                단순한 기술자를 넘어, 문화재의 특성을 과학적으로 조사하고 보존 방안을 수립하며 정책을 결정하여 유형적·무형적 가치를 지키는 역할을 수행합니다.
+            </p>
+        </div>
+
+        <!-- 3. 철학과 윤리 -->
+        <h2 class="section-title" id="ethics">3. 철학과 윤리 : 왜, 무엇을, 어떻게 보존할 것인가</h2>
+        <ul class="ethics-list">
+            <li>
+                <strong>경년(經年)의 원칙 : 시간의 흔적을 남긴다</strong>
+                기존 기념물에 대한 인간의 자의적 개입을 최소화하며, 무언가를 부가하거나 제거해 원래의 형태를 왜곡하는 일을 불허합니다. 잃어버린 부분을 억지로 복원하지 않고 보존처리의 흔적을 정직하게 드러내야 합니다.
+            </li>
+            <li>
+                <strong>다양한 시대적 층위의 보존</strong>
+                특정 시대의 모습만 고집하는 것이 아니라 문화유산에 축적된 다양한 시대적 층위 전체를 역사의 일부로 인정하고 보존해야 합니다.
+            </li>
+            <li>
+                <strong>복제(Replication)의 일정한 가치</strong>
+                원형을 심각하게 잃어버린 경우, 복제가 역사적 미적 존엄을 주장하며 원형의 대체물로 등장할 때에 한정하여 일정한 가치를 지닙니다. 
+            </li>
+        </ul>
+
+        <!-- 4. 전통 vs 현대 탭 UI -->
+        <h2 class="section-title" id="methods">4. 기록으로 잇는 보존 기술</h2>
+        <div class="tab-container">
+            <div class="tab-buttons">
+                <button class="tab-btn active" onclick="openTab(event, 'ceramics')">도자기/토기</button>
+                <button class="tab-btn" onclick="openTab(event, 'paper')">지류/서화</button>
+                <button class="tab-btn" onclick="openTab(event, 'metal')">금속</button>
+            </div>
+            
+            <div id="ceramics" class="tab-content active">
+                <div class="compare-box">
+                    <div class="compare-item">
+                        <h4>📜 조선시대 수리법</h4>
+                        <p>『증보산림경제』에는 도자기를 붙일 때 계란 흰자와 백반가루를 섞어 사용하거나, 금 간 항아리에 송진을 바르고 기름, 재, 솜을 섞은 떡밥(유회)으로 틈을 메우는 기록이 남아있습니다.</p>
+                    </div>
+                    <div class="compare-item">
+                        <h4>🔬 현대 보존과학</h4>
+                        <p>자외선 조사 및 내시경 촬영으로 사전 상태를 조사합니다. 세척 후 강화처리를 거쳐 합성수지로 결손부를 채우거나 다시 제작하여 복원합니다.</p>
+                    </div>
+                </div>
+                <button class="accordion">도자기/토기 세부 처리 과정 열어보기</button>
+                <div class="panel">
+                    <div class="panel-content">
+                        <ul>
+                            <li><strong>사전 조사:</strong> 유물 형태 및 문양 실측, 주요 손상 유형 분리 및 위치 도면화. 자외선 조사를 통해 과거 수리 상태를 확인합니다.</li>
+                            <li><strong>세척 및 강화:</strong> 물리적 오염물 세척 후, 구조적 안정을 위해 제조된 강화제를 도포하거나 주입합니다.</li>
+                            <li><strong>접합 및 색맞춤:</strong> 파손된 조각들을 접합하고, 결손부는 합성수지로 복원한 뒤 주변과 어울리게 색맞춤을 진행합니다.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="paper" class="tab-content">
+                <div class="compare-box">
+                    <div class="compare-item">
+                        <h4>📜 조선시대 세척법</h4>
+                        <p>『임원경제지』에 따르면 서화를 씻을 때 물을 뿜어 적신 뒤 한수석 가루나 숯재를 뿌려두었다가 따뜻한 물로 씻어내었고, 오염이 심할 경우 등심초, 마늘 등을 활용했습니다.</p>
+                    </div>
+                    <div class="compare-item">
+                        <h4>🔬 현대 보존과학</h4>
+                        <p>X-선 형광분석기를 통해 안료 성분을 파악하며, 적외선을 이용해 육안으로 보이지 않는 인물의 윤곽 및 주름 밑그림, 배채법 등을 비파괴적으로 조사합니다.</p>
+                    </div>
+                </div>
+                <button class="accordion">지류/서화 세부 장황 과정 열어보기</button>
+                <div class="panel">
+                    <div class="panel-content">
+                        <ul>
+                            <li><strong>해체 및 세척:</strong> 기존의 구배접지를 제거합니다. 이 과정에서 배접지 시료를 채취하여 종이 재질을 분석합니다.</li>
+                            <li><strong>보수 및 배접:</strong> 결실 부위를 보수하고, 1차 배접지는 오리나무 열매로 염색하여 사용합니다.</li>
+                            <li><strong>병풍틀 제작 및 장황:</strong> 테두리는 삼나무, 내부는 오동나무를 반턱 이음 방식으로 제작합니다. 이후 직물 분석을 토대로 어진이나 서화를 감싸는 '장황(粧潢)'을 새로 꾸밉니다.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="metal" class="tab-content">
+                <div class="compare-box">
+                    <div class="compare-item">
+                        <h4>📜 조선시대 동기 보수법</h4>
+                        <p>『임원경제지』 옛 동기 보수법에 의하면 얇은 구리판 조각을 깨진 곳에 대고 자광 구릿가루, 석회, 생옻, 계란 흰자를 섞은 약을 발라 장맛비 속에 담그는 등의 수리를 진행했습니다.</p>
+                    </div>
+                    <div class="compare-item">
+                        <h4>🔬 현대 보존과학</h4>
+                        <p>비파괴 검사와 X선 투과 조사로 재질과 내부 부식 정도를 파악합니다. 부식물을 제거한 뒤 유물의 훼손을 막는 안정화 작업 및 강화 처리를 진행합니다.</p>
+                    </div>
+                </div>
+                <button class="accordion">금속 유물 세부 처리 과정 열어보기</button>
+                <div class="panel">
+                    <div class="panel-content">
+                        <ul>
+                            <li><strong>정밀 기록카드 작성:</strong> 전체에서 세부로 진행하며, 중량, 크기, 두께, 파손 부위, 부식물 색상을 상세히 기록합니다.</li>
+                            <li><strong>세척 및 안정화:</strong> 표면의 부식물을 제거하고 금속 이온의 화학적 반응을 억제하여 부식 진행을 막는 안정화 처리를 합니다.</li>
+                            <li><strong>강화 및 복원:</strong> 건조 후 약해진 금속 조직을 강화제로 보강하고, 파손 부위를 접합 및 색맞춤하여 마무리합니다.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 인터랙션 1: 적외선 분석 (가로폭 감소, 세로비율 증가) -->
+        <h2 class="section-title" id="interactive1">5. 비파괴 성분 분석 시뮬레이션</h2>
+        <div class="interactive-box">
+            <p style="text-align: center;">슬라이더를 드래그하여 X선/적외선 조사 결과를 확인하세요. 육안으로 확인되지 않던 사대부 초상의 배채법 흔적을 발견할 수 있습니다.</p>
+            <div class="slider-container">
+                <div class="img-layer img-ir"></div>
+                <div class="img-layer img-visible" id="img-visible"></div>
+                <div class="slider-line" id="slider-line"></div>
+                <div class="slider-button" id="slider-button">↔</div>
+                <input type="range" min="0" max="100" value="50" class="slider-control" id="slider">
+            </div>
+        </div>
+        
+        <!-- [추가됨] 5번 심화 설명 박스 -->
+        <div class="explanation-box">
+            <h4>예술공학적 분석 : 배채법과 적외선 스캐닝</h4>
+            <p>
+                조선시대 사대부 초상화는 비단이나 종이의 뒷면에 안료를 칠해 앞면으로 색이 은은하게 배어 나오게 하는 전통 기법인 <strong>'배채법(背彩法)'</strong>을 주로 사용했습니다<span class="sys-cite"></span>. 현대 보존과학에서는 이를 훼손 없이 분석하기 위해 파장이 긴 적외선(IR) 촬영 기법을 도입합니다. 적외선 검사로 외형적으로 확인되지 않던 초기 밑그림의 수정 흔적이나<span class="sys-cite"></span> 안면 윤곽 및 주름을 스케치한 묵선 흔적을 찾아낼 수 있어<span class="sys-cite"></span>, 유물의 진본성을 파악하는 가장 강력한 데이터 수집 방법으로 쓰입니다.
+            </p>
+        </div>
+
+        <!-- 6. 인터랙션 2: 석조물 손상 맵핑 -->
+        <h2 class="section-title" id="interactive2">6. 석조 문화재 정밀 손상도 평가</h2>
+        <div class="interactive-box">
+            <p style="text-align: center;">서산 마애삼존불상의 사례처럼, 마우스를 올려 암석 표면의 입자박락, 균열 등 주요 훼손 양상을 진단합니다.</p>
+            <div class="map-container">
+                <div class="damage-zone zone-crack">
+                    <div class="tooltip">
+                        <strong>물리적 풍화: 균열 (Crack/Joint)</strong><br>
+                        암석을 가로지르는 뚜렷한 갈라짐. 구조적 안정성 재고를 위해 현대 최신 기술의 도입이 필요합니다.
+                    </div>
+                </div>
+                <div class="damage-zone zone-exfoliation">
+                    <div class="tooltip">
+                        <strong>표면 훼손: 표면 박락 (Exfoliation)</strong><br>
+                        대좌 하단부 등 암석 표면이 떨어져 나가는 현상. 훼손 양상을 정밀 관찰 후 오염원 세척 및 강화 처리를 진행해야 합니다.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- [추가됨] 6번 심화 설명 박스 -->
+        <div class="explanation-box">
+            <h4>예술공학적 분석 : 손상도 맵핑과 데이터 시각화</h4>
+            <p>
+                야외에 노출된 석조 문화재는 보존 처리에 앞서 정밀한 <strong>손상도 평가(Deterioration Map)</strong>가 필수적입니다<span class="sys-cite"></span>. 입자 박락, 표면 박리와 같은 암석 표면의 훼손 양상과<span class="sys-cite"></span> 과거에 보수한 부분의 흔적 및 균열 범위를 파악하여<span class="sys-cite"></span> 도면 위에 데이터화합니다. 이러한 맵핑 시각화 과정은 불필요한 보수 개입을 막아주고, 유물의 구조적 안정성을 재고하기 위한 최신 과학 기술 도입의 기준점이 됩니다<span class="sys-cite"></span>.
+            </p>
+        </div>
+
+        <!-- 7. 마치며 (결론) -->
+        <h2 class="section-title" id="conclusion">7. 마치며 : 기술로 잇는 시간의 궤적</h2>
+        <div class="conclusion-box">
+            <p style="font-size: 1.3rem; font-weight: bold; color: var(--accent-red); margin-bottom: 25px;">
+                "엔트로피가 증가하는 세계에서, 보존은 과거를 향한 역행이 아니라 미래를 향한 정직한 기록입니다."
+            </p>
+            <p>단순히 낡은 것을 새것처럼 고치는 과거의 방식에서 벗어나,<br>
+            현대의 보존과학은 훼손의 흔적조차 역사의 일부로 포용하며 시간의 층위를 정직하게 지켜냅니다.</p>
+            <p>본 <strong>&lt;디지털 보존소&gt;</strong> 기획을 통해, X선과 적외선을 활용한 비파괴 분석부터 데이터 맵핑까지<br>
+            예술공학적 도구들이 어떻게 보존가의 눈과 손을 디지털로 확장할 수 있는지 살펴보았습니다.</p>
+            <p style="margin-top: 35px; color: var(--accent-green); font-weight: bold;">
+                기술을 통해 잊혀진 층위를 시각화하고, 시간의 궤적을 다음 세대로 온전히 이어가는 것.<br>
+                그것이 바로 예술공학이 문화유산 보존에 기여할 수 있는 가장 아름다운 방향일 것입니다.
+            </p>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>한국의 전통문화유산 1강~15강 기말 과제물</p>
+        <p style="font-size: 0.9em; margin-top: 10px; opacity: 0.8;">제작: 중앙대학교 예술공학부 20223851 전현후</p>
+    </footer>
+
+    <script>
+        // 탭 메뉴 스크립트
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+            document.getElementById(tabName).style.display = "block";
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // 아코디언 메뉴 스크립트
+        var acc = document.getElementsByClassName("accordion");
+        for (var i = 0; i < acc.length; i++) {
+            acc[i].addEventListener("click", function() {
+                this.classList.toggle("active-acc");
+                var panel = this.nextElementSibling;
+                if (panel.style.maxHeight) {
+                    panel.style.maxHeight = null;
+                } else {
+                    panel.style.maxHeight = panel.scrollHeight + "px";
+                }
+            });
+        }
+
+        // 적외선 슬라이더 스크립트
+        const slider = document.getElementById('slider');
+        const imgVisible = document.getElementById('img-visible');
+        const sliderLine = document.getElementById('slider-line');
+        const sliderButton = document.getElementById('slider-button');
+
+        slider.addEventListener('input', function(e) {
+            const sliderValue = e.target.value;
+            imgVisible.style.clipPath = `inset(0 ${100 - sliderValue}% 0 0)`;
+            sliderLine.style.left = `${sliderValue}%`;
+            sliderButton.style.left = `${sliderValue}%`;
+        });
+    </script>
+</body>
+</html>
